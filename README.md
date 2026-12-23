@@ -1,20 +1,24 @@
-# soc-home-lab-wazuh
-Virtualized SOC Home Lab using Wazuh SIEM, Kali Linux, and Windows 10 (SMB brute-force detection &amp; pipeline troubleshooting)
+# Virtualized SOC Home Lab (Wazuh + Kali Linux + Windows 10)
 
-## Screenshots
+A fully isolated, virtualized Security Operations Center (SOC) home lab built in **Oracle VirtualBox** to simulate real-world attack scenarios, collect Windows endpoint telemetry, detect threats with **Wazuh SIEM**, and troubleshoot production-style pipeline issues.
 
-### 1. Reconnaissance & Attack Simulation (`kali`)
-`nmap` scan confirming port `445/tcp` open on `192.168.10.101`, followed by `smbclient` triggering `NT_STATUS_LOGON_FAILURE`:
-![Kali nmap and smbclient output](images/kali%20.png)
+---
 
-### 2. Raw Alert Log Verification (`vmtest`)
-Wazuh Manager `alerts.json` entry showing Rule `60122`, Windows Event ID `4625`, target user `testuser`, and source `KALI` (`192.168.10.254`):
-![alerts.json 60122 output](images/info.png)
+## Lab Architecture
 
-### 3. Troubleshooting: Disk Watermark Root Cause (`vmtest`)
-Root LVM partition hit `92%` (`20G / 23G`), triggering the Wazuh Indexer read-only block before expanding the disk:
-![df -h showing 92% disk usage](images/troubleshoot.png)
+All virtual machines communicate over an isolated VirtualBox internal network.
 
-### 4. SIEM Detection Dashboard (Wazuh Threat Hunting)
-After expanding the disk, clearing the read-only lock, and restarting Filebeat, all **5 hits** for `rule.id: 60122` appeared on `win10-lab`:
-![Wazuh Threat Hunting 60122 alerts](images/dashboard.png)
+| Host / VM | Role | OS / Tooling | IP Address / Access |
+| :--- | :--- | :--- | :--- |
+| **`vmtest`** | SIEM / Manager / Indexer | Ubuntu Server + Wazuh (All-in-One) | NAT + Port Forwarding (`2222` SSH, `8443` Dashboard) |
+| **`win10-lab`** | Target Endpoint | Windows 10 + Wazuh Agent (`eventchannel`) | `192.168.10.101` |
+| **`kali`** | Attacker Machine | Kali Linux (`nmap`, `smbclient`) | `192.168.10.254` |
+
+---
+
+## Detection Lab: SMB Failed Logon / Brute-Force Simulation
+
+### 1. Reconnaissance (`nmap`)
+Scanned the Windows 10 endpoint from Kali Linux to confirm SMB availability:
+```bash
+nmap -p 445 192.168.10.101
