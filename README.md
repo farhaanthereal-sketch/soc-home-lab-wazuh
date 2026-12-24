@@ -101,12 +101,14 @@ Root LVM partition hit `92%` (`20G / 23G`), triggering the Wazuh Indexer read-on
 ### 4. SIEM Detection Dashboard (Wazuh Threat Hunting)
 After expanding the disk, clearing the read-only lock, and restarting Filebeat, all **5 hits** for `rule.id: 60122` appeared on `win10-lab`:
 
+![Wazuh Threat Hunting 60122 alerts](./images/dashboard.png)
+
 ### 5. Proactive Disk Usage Monitoring Alert (Wazuh Rule `100101`)
 Custom Wazuh alert (`rule.id: 100101`, Level `10`) verified in Threat Hunting to catch high disk usage at 80%+ before hitting the 90% indexer read-only watermark:
 
 ![Wazuh Rule 100101 Disk Usage Alert](./images/disk-alert-100101.png)
 
-![Wazuh Threat Hunting 60122 alerts](./images/dashboard.png)
+
 ---
 
 ## Next Steps / Planned Enhancements
