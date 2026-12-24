@@ -73,7 +73,7 @@ During testing, alerts stopped appearing in the Wazuh Dashboard after `19:09` ev
      ```
    - Cleared the indexer read-only block via the REST API:
      ```bash
-     curl -k -u admin:<ADMIN_PASS> -X PUT "[https://127.0.0.1:9200/_all/_settings](https://127.0.0.1:9200/_all/_settings)" \
+    curl -k -u admin:<ADMIN_PASS> -X PUT "https://127.0.0.1:9200/_all/_settings" \
        -H 'Content-Type: application/json' \
        -d '{"index.blocks.read_only_allow_delete": null}'
      ```
