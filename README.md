@@ -6,6 +6,31 @@ A fully isolated, virtualized Security Operations Center (SOC) home lab built in
 
 ## Lab Architecture
 
+```mermaid
+flowchart LR
+    subgraph Attack ["Attack Simulation"]
+        K["Kali Linux VM<br/>(Nmap · Hydra · smbclient)"]
+    end
+
+    subgraph Endpoint ["Monitored Endpoint"]
+        W["Windows 10 VM<br/>(Sysmon · Event ID 4625)"]
+        A["Wazuh Agent & Filebeat"]
+    end
+
+    subgraph Server ["Centralized SOC (Ubuntu Server - vmtest)"]
+        WM["Wazuh Manager<br/>(Rule 60122: Multiple Failed Logins)"]
+        PY["soc-log-alert-detector<br/>(Python Log Parser & Alert Engine)"]
+        WD["Wazuh Dashboard & Indexer"]
+    end
+
+    K -->|"Simulated SMB Brute-Force"| W
+    W -->|"Local Security Logs"| A
+    A -->|"Forwarded Logs"| WM
+    WM --> WD
+    W -.->|"Exported Event 4625 Logs"| PY
+    PY -->|"Threshold Alerts & Triage Output"| OUT["Alert Report / Console"]
+```
+
 All virtual machines communicate over an isolated VirtualBox internal network.
 
 | Host / VM | Role | OS / Tooling | IP Address / Access |
